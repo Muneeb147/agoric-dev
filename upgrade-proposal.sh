@@ -7,6 +7,7 @@ COMMIT_ID="$1"
 CONTEXT="${CONTEXT:-"instagoric"}"
 DEPOSIT_AMOUNT="500000000"
 DEPOSIT_DENOM="ubld"
+INCREMENT_HEIGHT_BY="${INCREMENT_HEIGHT_BY:-100}"
 
 # This script will find the first wallet that has the required assets
 FIND_FUNDING_WALLET_SCRIPT="
@@ -72,11 +73,12 @@ main() {
   if test -z "$UPGRADE_HEIGHT"; then
     UPGRADE_HEIGHT="$(
       execute_command_inside_pod \
-        "echo -n \$((\$(agd status | jq --raw-output '.SyncInfo.latest_block_height') + 100))"
+        "echo -n \$((\$(agd status | jq --raw-output '.SyncInfo.latest_block_height') + ${INCREMENT_HEIGHT_BY}))"
     )"
   fi
 
   echo "Using wallet '$FUNDING_WALLET' for submitting proposal '$UPGRADE_TO' with info '$UPGRADE_INFO' to be executed at height '$UPGRADE_HEIGHT'"
+  echo "Namespace: $NAMESPACE, Pod: $POD_NAME, Context: $CONTEXT"
 
   execute_command_inside_pod "
     agd tx gov submit-proposal software-upgrade \"$UPGRADE_TO\" \

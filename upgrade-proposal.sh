@@ -73,7 +73,7 @@ main() {
   if test -z "$UPGRADE_HEIGHT"; then
     UPGRADE_HEIGHT="$(
       execute_command_inside_pod \
-        "echo -n \$((\$(agd status | jq --raw-output '.SyncInfo.latest_block_height') + ${INCREMENT_HEIGHT_BY}))"
+        "echo -n \$((\$(agd status | jq --raw-output '.sync_info.latest_block_height') + ${INCREMENT_HEIGHT_BY}))"
     )"
   fi
 
@@ -81,11 +81,11 @@ main() {
   echo "Namespace: $NAMESPACE, Pod: $POD_NAME, Context: $CONTEXT"
 
   execute_command_inside_pod "
-    agd tx gov submit-proposal software-upgrade \"$UPGRADE_TO\" \
+    agd tx upgrade software-upgrade \"$UPGRADE_TO\" \
      --broadcast-mode \"sync\" \
      --chain-id \"\$CHAIN_ID\" \
      --deposit \"$DEPOSIT_AMOUNT$DEPOSIT_DENOM\" \
-     --description \"This proposal if voted will upgrade the chain to $UPGRADE_TO\" \
+     --summary \"This proposal if voted will upgrade the chain to $UPGRADE_TO\" \
      --from \"$FUNDING_WALLET\" \
      --gas \"auto\" \
      --keyring-backend \"test\" \
@@ -98,3 +98,5 @@ main() {
 }
 
 main
+
+# https://devnet.explorer.agoric.net/agoric/block/2482762

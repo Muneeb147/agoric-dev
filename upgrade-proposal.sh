@@ -33,8 +33,8 @@ FIND_FUNDING_WALLET_SCRIPT="
     fi
   done
 "
-NAMESPACE="${NAMESPACE:-"devnet"}"
-POD_NAME="${POD_NAME:-"validator-primary-0"}"
+NAMESPACE="${NAMESPACE:-"ollinet"}"
+POD_NAME="${POD_NAME:-"fork1-0"}"
 UPGRADE_TO="$2"
 
 ZIP_URL="https://github.com/Agoric/agoric-sdk/archive/${COMMIT_ID}.zip"
@@ -72,18 +72,18 @@ main() {
   if test -z "$UPGRADE_HEIGHT"; then
     UPGRADE_HEIGHT="$(
       execute_command_inside_pod \
-        "echo -n \$((\$(agd status | jq --raw-output '.SyncInfo.latest_block_height') + 100))"
+        "echo -n \$((\$(agd status | jq --raw-output '.sync_info.latest_block_height') + 100))"
     )"
   fi
 
   echo "Using wallet '$FUNDING_WALLET' for submitting proposal '$UPGRADE_TO' with info '$UPGRADE_INFO' to be executed at height '$UPGRADE_HEIGHT'"
 
   execute_command_inside_pod "
-    agd tx gov submit-proposal software-upgrade \"$UPGRADE_TO\" \
+    agd tx upgrade software-upgrade \"$UPGRADE_TO\" \
      --broadcast-mode \"sync\" \
      --chain-id \"\$CHAIN_ID\" \
      --deposit \"$DEPOSIT_AMOUNT$DEPOSIT_DENOM\" \
-     --description \"This proposal if voted will upgrade the chain to $UPGRADE_TO\" \
+     --summary \"This proposal if voted will upgrade the chain to $UPGRADE_TO\" \
      --from \"$FUNDING_WALLET\" \
      --gas \"auto\" \
      --keyring-backend \"test\" \
